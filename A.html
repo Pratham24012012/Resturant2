@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>La Bella Cuisine</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #fff;
+            --text: #333;
+            --card: #f3f3f3;
+            --accent: #f4b41a;
+        }
+
+        .dark {
+            --bg: #121212;
+            --text: #f1f1f1;
+            --card: #1e1e1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Poppins
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text)
+        }
+
+        header {
+            position: fixed;
+            width: 100%;
+            background: #000;
+            color: #fff;
+            z-index: 999
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-left: 15px
+        }
+
+        .toggle {
+            cursor: pointer
+        }
+
+        .hero {
+            height: 100vh;
+            background: url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5") center/cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center
+        }
+
+        section {
+            padding: 90px 40px
+        }
+
+        .title {
+            text-align: center;
+            margin-bottom: 30px
+        }
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px
+        }
+
+        .item {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center
+        }
+
+        .item button {
+            margin-top: 10px;
+            padding: 8px 15px;
+            border: none;
+            background: var(--accent);
+            cursor: pointer
+        }
+
+        .cart {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            padding: 15px;
+            border-radius: 50px;
+            font-weight: bold
+        }
+
+        form {
+            max-width: 400px;
+            margin: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px
+        }
+
+        input,
+        select,
+        button {
+            padding: 10px
+        }
+
+        button {
+            background: var(--accent);
+            border: none;
+            cursor: pointer
+        }
+
+        .admin {
+            display: none
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td,
+        th {
+            border: 1px solid #aaa;
+            padding: 10px
+        }
+
+        footer {
+            background: black;
+            color: white;
+            text-align: center;
+            padding: 15px
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <nav>
+            <h2>La Bella Cuisine</h2>
+            <div>
+                <a href="#menu">Menu</a>
+                <a href="#reserve">Reserve</a>
+                <a href="#checkout">Checkout</a>
+                <a href="#admin">Admin</a>
+                <span class="toggle" onclick="dark()">🌙</span>
+            </div>
+        </nav>
+    </header>
+
+    <div class="hero">
+        <div>
+            <h1>Luxury Dining Experience</h1>
+            <p>Order • Reserve • Enjoy</p>
+        </div>
+    </div>
+
+    <section id="menu">
+        <div class="title">
+            <h2>Our Menu</h2>
+        </div>
+        <div class="menu" id="menuList"></div>
+    </section>
+
+    <section id="reserve">
+        <div class="title">
+            <h2>Reserve a Table</h2>
+        </div>
+        <form onsubmit="reserve(event)">
+            <input placeholder="Name" required>
+            <input type="date" required>
+            <input type="time" required>
+            <input type="number" placeholder="Guests" required>
+            <button>Reserve</button>
+        </form>
+    </section>
+
+    <section id="checkout">
+        <div class="title">
+            <h2>Checkout</h2>
+        </div>
+        <p id="summary"></p>
+        <select>
+            <option>Card</option>
+            <option>UPI</option>
+            <option>Cash</option>
+        </select>
+        <button onclick="placeOrder()">Pay & Order</button>
+    </section>
+
+    <section id="admin">
+        <div class="title">
+            <h2>Admin Panel</h2>
+        </div>
+
+        <div id="login">
+            <input id="user" placeholder="Username">
+            <input id="pass" placeholder="Password" type="password">
+            <button onclick="login()">Login</button>
+        </div>
+
+        <div class="admin" id="panel">
+            <h3>Orders</h3>
+            <table id="orders"></table>
+            <button onclick="clearOrders()">Clear Orders</button>
+        </div>
+    </section>
+
+    <div class="cart">🛒 <span id="count">0</span></div>
+
+    <footer>© 2026 La Bella Cuisine</footer>
+
+    <script>
+        const menuItems = [
+
+                /* 🥗 Starters */
+                { name: "Garlic Bread", price: 6 },
+                { name: "Bruschetta", price: 7 },
+                { name: "Spring Rolls", price: 8 },
+                { name: "Chicken Wings", price: 10 },
+                { name: "Stuffed Mushrooms", price: 9 },
+
+                /* 🍕 Pizza */
+                { name: "Pizza Margherita", price: 15 },
+                { name: "Pepperoni Pizza", price: 17 },
+                { name: "BBQ Chicken Pizza", price: 18 },
+                { name: "Veggie Supreme Pizza", price: 16 },
+                { name: "Four Cheese Pizza", price: 19 },
+
+                /* 🍝 Pasta */
+                { name: "Pasta Alfredo", price: 18 },
+                { name: "Pasta Arrabiata", price: 17 },
+                { name: "Spaghetti Bolognese", price: 19 },
+                { name: "Pesto Pasta", price: 18 },
+                { name: "Lasagna", price: 20 },
+
+                /* 🍔 Burgers & Sandwiches */
+                { name: "Classic Beef Burger", price: 14 },
+                { name: "Burger Deluxe", price: 16 },
+                { name: "Chicken Burger", price: 15 },
+                { name: "Veggie Burger", price: 13 },
+                { name: "Club Sandwich", price: 12 },
+
+                /* 🍗 Main Course */
+                { name: "Grilled Steak", price: 25 },
+                { name: "Roasted Chicken", price: 22 },
+                { name: "Chicken Biryani", price: 20 },
+                { name: "Butter Chicken", price: 21 },
+                { name: "Grilled Salmon", price: 26 },
+                { name: "Seafood Platter", price: 30 },
+
+                /* 🍣 Asian */
+                { name: "Sushi Set", price: 28 },
+                { name: "Ramen Bowl", price: 16 },
+                { name: "Teriyaki Chicken", price: 19 },
+                { name: "Pad Thai", price: 17 },
+                { name: "Fried Rice", price: 14 },
+
+                /* 🥗 Salads */
+                { name: "Caesar Salad", price: 10 },
+                { name: "Greek Salad", price: 11 },
+                { name: "Quinoa Salad", price: 12 },
+                { name: "Chicken Salad", price: 13 },
+
+                /* 🍰 Desserts */
+                { name: "Chocolate Cake", price: 12 },
+                { name: "Cheesecake", price: 11 },
+                { name: "Brownie with Ice Cream", price: 13 },
+                { name: "Ice Cream Sundae", price: 9 },
+                { name: "Tiramisu", price: 14 },
+
+                /* ☕ Drinks */
+                { name: "Espresso", price: 4 },
+                { name: "Cappuccino", price: 5 },
+                { name: "Fresh Juice", price: 6 },
+                { name: "Mocktail", price: 8 },
+                { name: "Soft Drink", price: 4 }
+
+            ];
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        function renderMenu() {
+            menuItems.forEach(i => {
+                menuList.innerHTML += `
+<div class="item">
+<h3>${i.name}</h3>
+<p>$${i.price}</p>
+<button onclick='add("${i.name}",${i.price})'>Add</button>
+</div>`;
+            });
+        }
+        renderMenu();
+
+        function add(name, price) {
+            cart.push({ name, price });
+            localStorage.setItem("cart", JSON.stringify(cart));
+            count.innerText = cart.length;
+        }
+
+        function reserve(e) {
+            e.preventDefault();
+            alert("✅ Reservation Confirmed! Email sent (demo)");
+        }
+
+        function placeOrder() {
+            localStorage.setItem("orders", JSON.stringify(cart));
+            alert("💳 Payment Successful!\n📧 Confirmation email sent (demo)");
+            cart = []; localStorage.removeItem("cart"); count.innerText = 0;
+        }
+
+        function dark() { document.body.classList.toggle("dark") }
+
+        function login() {
+            if (user.value == "admin" && pass.value == "1234") {
+                login.style.display = "none";
+                panel.style.display = "block";
+                loadOrders();
+            } else alert("Wrong credentials");
+        }
+
+        function loadOrders() {
+            let o = JSON.parse(localStorage.getItem("orders")) || [];
+            orders.innerHTML = "<tr><th>Item</th><th>Price</th></tr>";
+            o.forEach(i => orders.innerHTML += `<tr><td>${i.name}</td><td>$${i.price}</td></tr>`);
+        }
+
+        function clearOrders() {
+            localStorage.removeItem("orders");
+            orders.innerHTML = "";
+        }
+    </script>
+
+</body>
+
+</html>
